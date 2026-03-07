@@ -43,7 +43,6 @@ from urlcache import URLCache
 cache = URLCache(expiration_seconds=600)
 
 custom_headers = {
-    "User-Agent": "MyCustomApp/1.0",
     "Authorization": "Bearer 1234567890"
 }
 
@@ -57,6 +56,22 @@ content = cache.get("https://httpbin.org/get", headers=custom_headers, data=payl
 
 # Second time within 10 minutes: uses the cached version
 cached_content = cache.get("https://httpbin.org/get", headers=custom_headers, data=payload_data)
+```
+
+## SSL Verification & Custom User-Agent
+You can easily bypass SSL certificate verification for self-signed or expired certificates using `verify=False`, and conveniently set a custom User-Agent string:
+
+```python
+from urlcache import URLCache
+
+cache = URLCache()
+
+# Fetch content bypassing SSL verification and setting a specific User-Agent
+content = cache.get(
+    "https://expired.badssl.com/", 
+    user_agent="MyCustomApp/2.0", 
+    verify=False
+)
 ```
 
 ## Maintenance

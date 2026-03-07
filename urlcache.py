@@ -43,12 +43,16 @@ class URLCache:
         serialized = json.dumps(key_data, sort_keys=True)
         return hashlib.sha256(serialized.encode('utf-8')).hexdigest()
 
-    def get(self, url, headers=None, data=None):
+    def get(self, url, headers=None, data=None, verify=False, user_agent=None):
         """
         Fetch the content of the URL.
         Returns cached content if available and not expired.
         Otherwise, fetches from the web, updates the cache, and returns the content.
         """
+        if user_agent:
+            headers = headers or {}
+            headers['User-Agent'] = user_agent
+            
         cache_key = self._generate_cache_key(url, headers, data)
         
         with sqlite3.connect(self.db_path) as conn:
@@ -67,7 +71,7 @@ class URLCache:
 
             # Fetch new content if not in cache or expired
             print(f"Fetching fresh data for: {url}")
-            response = requests.get(url, headers=headers, data=data)
+            response = requests.get(url, headers=headers, data=data, verify=verify)
             response.raise_for_status()
             new_content = response.text
 
